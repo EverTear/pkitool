@@ -4,8 +4,6 @@
 #include <QFile>
 #include <QDebug>
 
-Tool::Tool() {}
-
 inline static int hexCharToValue(QChar c) {
     ushort uc = c.unicode();
     if (uc >= '0' && uc <= '9') return uc - '0';
@@ -14,7 +12,7 @@ inline static int hexCharToValue(QChar c) {
     return -1;
 }
 
-int Tool::hexQStringToBytes(const QString& text, QByteArray& outBytes){
+int hexQStringToBytes(const QString& text, QByteArray& outBytes){
     unsigned int i = 0;
     QChar c;
     QChar nc;
@@ -61,7 +59,7 @@ int Tool::hexQStringToBytes(const QString& text, QByteArray& outBytes){
     return 0;
 }
 
-int Tool::DecQStringToBytes(const QString& text, QByteArray& outBytes) {
+int DecQStringToBytes(const QString& text, QByteArray& outBytes) {
     unsigned int i = 0;
     while (i < text.size()) {
         // Skip any non-digit characters (spaces, commas, newlines, braces, etc.)
@@ -89,7 +87,7 @@ int Tool::DecQStringToBytes(const QString& text, QByteArray& outBytes) {
     return 0;
 }
 
-int Tool::OctQStringToBytes(const QString& text, QByteArray& outBytes) {
+int OctQStringToBytes(const QString& text, QByteArray& outBytes) {
     unsigned int i = 0;
     while (i < text.size()) {
         // Skip any characters that are not valid octal digits (0-7)
@@ -123,7 +121,7 @@ int Tool::OctQStringToBytes(const QString& text, QByteArray& outBytes) {
     return 0;
 }
 
-int Tool::BinQStringToBytes(const QString& text, QByteArray& outBytes) {
+int BinQStringToBytes(const QString& text, QByteArray& outBytes) {
     unsigned int i = 0;
     while (i < text.size()) {
         // Skip any characters that are not binary digits (0 or 1)
@@ -157,14 +155,18 @@ int Tool::BinQStringToBytes(const QString& text, QByteArray& outBytes) {
     return 0;
 }
 
-int Tool::bytesToHexQString(const QByteArray& bytes, bool addBraces, bool with0xPrefix, int lineLen, QString& outText){
+int bytesToHexQString(const QByteArray& bytes, bool addBraces, bool with0xPrefix, bool upperCase, int lineLen, QString& outText){
     QString result;
     for(int i = 0; i < bytes.size(); ++i){
         unsigned char byte = static_cast<unsigned char>(bytes[i]);
         if(with0xPrefix){
             result.append("0x");
         }
-        result.append(QString("%1").arg(byte, 2, 16, QChar('0')).toUpper());
+        if(upperCase){
+            result.append(QString("%1").arg(byte, 2, 16, QChar('0')).toUpper());
+        }else{
+            result.append(QString("%1").arg(byte, 2, 16, QChar('0')).toLower());
+        }
         if(addBraces){
             result.append(" ");
         }
@@ -176,7 +178,7 @@ int Tool::bytesToHexQString(const QByteArray& bytes, bool addBraces, bool with0x
     return 0;
 }
 
-int Tool::bytesToDecQString(const QByteArray& bytes, bool addBraces, int lineLen, QString& outText){
+int bytesToDecQString(const QByteArray& bytes, bool addBraces, int lineLen, QString& outText){
     QString result;
     for(int i = 0; i < bytes.size(); ++i){
         unsigned char byte = static_cast<unsigned char>(bytes[i]);
@@ -192,7 +194,7 @@ int Tool::bytesToDecQString(const QByteArray& bytes, bool addBraces, int lineLen
     return 0;
 }
 
-int Tool::bytesToOctQString(const QByteArray& bytes, bool addBraces, int lineLen, QString& outText){
+int bytesToOctQString(const QByteArray& bytes, bool addBraces, int lineLen, QString& outText){
     QString result;
     for(int i = 0; i < bytes.size(); ++i){
         unsigned char byte = static_cast<unsigned char>(bytes[i]);
@@ -208,7 +210,7 @@ int Tool::bytesToOctQString(const QByteArray& bytes, bool addBraces, int lineLen
     return 0;
 }
 
-int Tool::bytesToBinQString(const QByteArray& bytes, bool addBraces, int lineLen, QString& outText){
+int bytesToBinQString(const QByteArray& bytes, bool addBraces, int lineLen, QString& outText){
     QString result;
     for(int i = 0; i < bytes.size(); ++i){
         unsigned char byte = static_cast<unsigned char>(bytes[i]);
@@ -224,7 +226,7 @@ int Tool::bytesToBinQString(const QByteArray& bytes, bool addBraces, int lineLen
     return 0;
 }
 
-int Tool::bytesToBase64QString(const QByteArray& bytes, QByteArray::Base64Options options, int lineLen, QString& outText){
+int bytesToBase64QString(const QByteArray& bytes, QByteArray::Base64Options options, int lineLen, QString& outText){
     // Use Qt's toBase64 to get the encoded bytes with given options
     QByteArray encoded = bytes.toBase64(options);
     QString result = QString::fromUtf8(encoded);
@@ -242,7 +244,7 @@ int Tool::bytesToBase64QString(const QByteArray& bytes, QByteArray::Base64Option
     return 0;
 }
 
-int Tool::Base64QStringToBytes(const QString& text, QByteArray::Base64Options options, QByteArray& outBytes){
+int Base64QStringToBytes(const QString& text, QByteArray::Base64Options options, QByteArray& outBytes){
     // Remove whitespace characters from the input so that line breaks/spaces are ignored
     QByteArray input = text.toUtf8();
     QByteArray filtered;
@@ -266,7 +268,7 @@ int Tool::Base64QStringToBytes(const QString& text, QByteArray::Base64Options op
     return 0;
 }
 
-int Tool::QStringToBytes(const QString& text, const QString& charSet, QByteArray& outBytes) {
+int QStringToBytes(const QString& text, const QString& charSet, QByteArray& outBytes) {
     // 获取 UTF-16LE 字节数据
     const ushort* utf16 = text.utf16();
     int utf16Length = text.size() * sizeof(ushort); // 每个 QChar 是 ushort，占 2 字节
@@ -309,7 +311,7 @@ int Tool::QStringToBytes(const QString& text, const QString& charSet, QByteArray
     return 0;
 }
 
-int Tool::bytesToQString(const QByteArray& bytes, const QString& charSet, QString& outText){
+int bytesToQString(const QByteArray& bytes, const QString& charSet, QString& outText){
     // 创建 iconv 转换器：从目标编码到 UTF-16LE
     iconv_t cd = iconv_open("UTF-16LE", charSet.toUtf8().constData());
     if (cd == (iconv_t)-1) {
@@ -338,7 +340,7 @@ int Tool::bytesToQString(const QByteArray& bytes, const QString& charSet, QStrin
     return 0;
 }
 
-int Tool::CFormatArrayToBytes(const QString& text, QByteArray& outBytes) {
+int CFormatArrayToBytes(const QString& text, QByteArray& outBytes) {
     // 解析 C 风格数组字符串
     unsigned int i = 0;
     QChar c;
@@ -425,7 +427,7 @@ int Tool::CFormatArrayToBytes(const QString& text, QByteArray& outBytes) {
     return 0;
 }
 
-int Tool::bytesToCFormatArray(const QByteArray& bytes, bool addBraces, bool withIndent, CArrayFormatStyle style, int lineLen, QString& outText){
+int bytesToCFormatArray(const QByteArray& bytes, bool addBraces, bool withIndent, CArrayFormatStyle style, int lineLen, QString& outText){
     QStringList parts;
     if (style == CArrayFormatStyle::Hex){
         // 风格1: 十六进制
@@ -477,7 +479,7 @@ int Tool::bytesToCFormatArray(const QByteArray& bytes, bool addBraces, bool with
     return 0;
 }
 
-int Tool::fileToQString(const QString& filePath, const QString& fromEncoding, QString& outText){
+int fileToQString(const QString& filePath, const QString& fromEncoding, QString& outText){
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
         return 1;
@@ -513,7 +515,7 @@ int Tool::fileToQString(const QString& filePath, const QString& fromEncoding, QS
     return 0;
 }
 
-int Tool::fileToBytes(const QString& filePath, const QString& /*fromEncoding*/, QByteArray& outBytes) {
+int fileToBytes(const QString& filePath, const QString& /*fromEncoding*/, QByteArray& outBytes) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
         return 1;
@@ -523,9 +525,9 @@ int Tool::fileToBytes(const QString& filePath, const QString& /*fromEncoding*/, 
     return 0;
 }
 
-int Tool::QStringToFile(const QString& text, const QString& toEncoding, const QString& filePath) {
+int QStringToFile(const QString& text, const QString& toEncoding, const QString& filePath) {
     QByteArray outBytes;
-    int res = this->QStringToBytes(text, toEncoding, outBytes);
+    int res = QStringToBytes(text, toEncoding, outBytes);
     if (res != 0) {
         return res;
     }
@@ -543,7 +545,7 @@ int Tool::QStringToFile(const QString& text, const QString& toEncoding, const QS
     return 0;
 }
 
-int Tool::countCharInString(const QString& text, const QString& charSet, bool ignoreInvisible, unsigned int* count){
+int countCharInString(const QString& text, const QString& charSet, bool ignoreInvisible, unsigned int* count){
     int res;
     QString filtered;
     for(QChar ch : text){
@@ -556,7 +558,7 @@ int Tool::countCharInString(const QString& text, const QString& charSet, bool ig
     }
     
     QByteArray dummy;
-    if((res = this->QStringToBytes(filtered, charSet, dummy)) != 0){
+    if((res = QStringToBytes(filtered, charSet, dummy)) != 0){
         return res;
     }
 
@@ -567,11 +569,11 @@ int Tool::countCharInString(const QString& text, const QString& charSet, bool ig
     return 0;
 }
 
-int Tool::countCharInCFormatArray(const QString& text, unsigned int* count){
+int countCharInCFormatArray(const QString& text, unsigned int* count){
     int res;
 
     QByteArray dummy;
-    if((res = this->CFormatArrayToBytes(text, dummy)) != 0){
+    if((res = CFormatArrayToBytes(text, dummy)) != 0){
         return res;
     }
 
@@ -582,7 +584,7 @@ int Tool::countCharInCFormatArray(const QString& text, unsigned int* count){
     return 0;
 }
 
-int Tool::countCharInCharacter(const QString& text, bool ignoreInvisible, unsigned int* count){
+int countCharInCharacter(const QString& text, bool ignoreInvisible, unsigned int* count){
     unsigned int c = 0;
     
     for(QChar ch : text){
@@ -601,11 +603,11 @@ int Tool::countCharInCharacter(const QString& text, bool ignoreInvisible, unsign
     return 0;
 }
 
-int Tool::countCharInHexadecimal(const QString& text, unsigned int* count){
+int countCharInHexadecimal(const QString& text, unsigned int* count){
     int res;
 
     QByteArray dummy;
-    if((res = this->hexQStringToBytes(text, dummy)) != 0){
+    if((res = hexQStringToBytes(text, dummy)) != 0){
         return res;
     }
 
@@ -615,13 +617,3 @@ int Tool::countCharInHexadecimal(const QString& text, unsigned int* count){
 
     return 0;
 }
-
-
-
-// static int a[] = {
-//     0x01,
-//     0b1011,
-//     255,
-//     015,
-//     0X32,
-// };

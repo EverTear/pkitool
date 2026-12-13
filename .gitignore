@@ -2,3 +2,4 @@ CMakeLists.txt.user
 build
 test
 .DS_Store
+.vscode

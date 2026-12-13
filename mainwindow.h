@@ -36,23 +36,6 @@ public:
     ~MainWindow();
 
 private:
-    bool ignoreSpaceStatus;
-    enum class EncodingSystem{
-        STRING,
-        CFormatArray,
-        HEXADECIMAL,
-        DECIMAL,
-        OCTAL,
-        BINARY,
-        BASE64,
-        CHARACTER,
-    };
-    std::unique_ptr<Tool> tool;
-
     void animateButtonBg(HoverButton *btn, const QString& baseStyle, const QColor &endColor);
-    void initCharPage(QWidget* charPage);
-    unsigned int countChar(const QString& text, EncodingSystem ns, const QString& charSet, bool ignoreInvisible);
-    QStringList getIConvEncodingList();
-    void rawBytesFormat(QByteArray& rawData, EncodingSystem ns, const QString& charSet, QString& outStr);
 };
 #endif // MAINWINDOW_H

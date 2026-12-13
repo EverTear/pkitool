@@ -31,6 +31,8 @@ set(PROJECT_SOURCES
   tool.h
   res.qrc
   com_enum.h
+  charpage.cpp
+  charpage.h
   ${TS_FILES}
 )
 
